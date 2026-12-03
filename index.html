@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學期小幫手</title>
+  <style>
+    :root {
+      --bg: #f6f3fc;
+      --card: #ffffff;
+      --primary: #6d28d9;
+      --primary-hover: #5b21b6;
+      --primary-soft: #ede9fe;
+      --primary-border: #ddd6fe;
+      --text: #1f1b2e;
+      --muted: #645e78;
+      --border: #e5e0f2;
+      --urgent-bg: #fff1f2;
+      --urgent-border: #fda4af;
+      --urgent-text: #be123c;
+      --urgent-badge: #e11d48;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --shadow: 0 10px 28px rgba(76, 29, 149, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--text);
+      background: linear-gradient(180deg, #f3eeff 0%, var(--bg) 240px);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.22);
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      letter-spacing: 0.02em;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 1.05rem;
+      opacity: 0.92;
+    }
+
+    .today-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      flex: 1 1 180px;
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 1.05rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fcfbfe;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(109, 40, 217, 0.12);
+      background: #ffffff;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: #f5f2fc;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      min-height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(109, 40, 217, 0.2);
+    }
+
+    .list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #fbfaff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .item-card.urgent {
+      background: var(--urgent-bg);
+      border-color: var(--urgent-border);
+    }
+
+    .item-card.past {
+      opacity: 0.72;
+      background: #f8f7fa;
+    }
+
+    .exam-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .exam-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .exam-date {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .exam-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .days-badge {
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .item-card.urgent .days-badge {
+      background: var(--urgent-badge);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25);
+    }
+
+    .item-card.past .days-badge {
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .todo-checkbox {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .todo-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-card.done {
+      background: #f5f3fa;
+    }
+
+    .item-card.done .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .btn-delete {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--danger);
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-bg);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      background: #faf8ff;
+      border: 2px dashed var(--primary-border);
+      border-radius: 16px;
+      font-size: 1.05rem;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .header {
+        padding: 20px;
+      }
+
+      .header h1 {
+        font-size: 1.7rem;
+      }
+
+      .item-card {
+        flex-wrap: wrap;
+      }
+
+      .exam-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>學期小幫手</h1>
+        <p>掌握考試倒數與每日待辦，資料自動保存在本機瀏覽器</p>
+      </div>
+      <div class="today-pill" id="todayDisplay"></div>
+    </header>
+
+    <main class="grid">
+      <!-- 考試倒數卡片 -->
+      <section class="card" aria-labelledby="examHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="examHeading">考試倒數</h2>
+          <div class="stats">
+            <span class="stat-badge" id="examCountBadge">共 0 科</span>
+          </div>
+        </div>
+
+        <form class="form-stack" id="examForm">
+          <div class="form-row">
+            <input
+              type="text"
+              id="examNameInput"
+              placeholder="輸入考試名稱（例如：微積分期中考）"
+              maxlength="60"
+              required
+            />
+          </div>
+          <div class="form-row">
+            <input type="date" id="examDateInput" required />
+            <button type="submit" class="btn-primary">新增考試</button>
+          </div>
+          <p class="hint">距離考試 7 天內會以醒目紅色提醒</p>
+        </form>
+
+        <ul class="list" id="examList"></ul>
+      </section>
+
+      <!-- 待辦清單卡片 -->
+      <section class="card" aria-labelledby="todoHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="todoHeading">待辦清單</h2>
+          <div class="stats">
+            <span class="stat-badge" id="todoTotalBadge">共 0 項</span>
+            <span class="stat-badge" id="todoDoneBadge">已完成 0 項</span>
+          </div>
+        </div>
+
+        <form class="form-stack" id="todoForm">
+          <div class="form-row">
+            <input
+              type="text"
+              id="todoInput"
+              placeholder="輸入待辦事項（例如：複習第三章筆記）"
+              maxlength="80"
+              required
+            />
+            <button type="submit" class="btn-primary">新增待辦</button>
+          </div>
+        </form>
+
+        <div class="filter-bar" role="group" aria-label="待辦篩選">
+          <button type="button" class="filter-btn active" data-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-filter="active">未完成</button>
+          <button type="button" class="filter-btn" data-filter="completed">已完成</button>
+        </div>
+
+        <ul class="list" id="todoList"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const EXAMS_KEY = "semester_helper_exams_v1";
+      const TODOS_KEY = "semester_helper_todos_v1";
+
+      let exams = loadData(EXAMS_KEY, []);
+      let todos = loadData(TODOS_KEY, []);
+      let currentFilter = "all";
+
+      const todayDisplay = document.getElementById("todayDisplay");
+      const examForm = document.getElementById("examForm");
+      const examNameInput = document.getElementById("examNameInput");
+      const examDateInput = document.getElementById("examDateInput");
+      const examList = document.getElementById("examList");
+      const examCountBadge = document.getElementById("examCountBadge");
+
+      const todoForm = document.getElementById("todoForm");
+      const todoInput = document.getElementById("todoInput");
+      const todoList = document.getElementById("todoList");
+      const todoTotalBadge = document.getElementById("todoTotalBadge");
+      const todoDoneBadge = document.getElementById("todoDoneBadge");
+      const filterButtons = document.querySelectorAll(".filter-btn");
+
+      function loadData(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveData(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // 忽略儲存空間受限錯誤
+        }
+      }
+
+      function createId() {
+        return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+
+      function formatToday() {
+        const now = new Date();
+        const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `今天：${y}/${m}/${d}（週${weekdays[now.getDay()]}）`;
+      }
+
+      function calcDaysLeft(dateStr) {
+        const parts = dateStr.split("-").map(Number);
+        if (parts.length !== 3) return 0;
+        const target = new Date(parts[0], parts[1] - 1, parts[2]);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / 86400000);
+      }
+
+      function renderExams() {
+        examList.innerHTML = "";
+        examCountBadge.textContent = `共 ${exams.length} 科`;
+
+        if (exams.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent = "目前還沒有考試項目，先新增一筆吧！";
+          examList.appendChild(empty);
+          return;
+        }
+
+        const sortedExams = [...exams].sort((a, b) => a.date.localeCompare(b.date));
+
+        sortedExams.forEach((exam) => {
+          const days = calcDaysLeft(exam.date);
+          const li = document.createElement("li");
+          li.className = "item-card";
+
+          if (days >= 0 && days <= 7) {
+            li.classList.add("urgent");
+          } else if (days < 0) {
+            li.classList.add("past");
+          }
+
+          const info = document.createElement("div");
+          info.className = "exam-info";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "exam-name";
+          nameEl.textContent = exam.name;
+
+          const dateEl = document.createElement("span");
+          dateEl.className = "exam-date";
+          dateEl.textContent = `日期：${exam.date}`;
+
+          info.appendChild(nameEl);
+          info.appendChild(dateEl);
+
+          const actions = document.createElement("div");
+          actions.className = "exam-actions";
+
+          const badge = document.createElement("span");
+          badge.className = "days-badge";
+          if (days > 0) {
+            badge.textContent = `還有 ${days} 天`;
+          } else if (days === 0) {
+            badge.textContent = "就是今天！";
+          } else {
+            badge.textContent = `已過 ${Math.abs(days)} 天`;
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "刪除";
+          delBtn.addEventListener("click", () => {
+            exams = exams.filter((item) => item.id !== exam.id);
+            saveData(EXAMS_KEY, exams);
+            renderExams();
+          });
+
+          actions.appendChild(badge);
+          actions.appendChild(delBtn);
+
+          li.appendChild(info);
+          li.appendChild(actions);
+          examList.appendChild(li);
+        });
+      }
+
+      function renderTodos() {
+        todoList.innerHTML = "";
+
+        const totalCount = todos.length;
+        const doneCount = todos.filter((t) => t.completed).length;
+        todoTotalBadge.textContent = `共 ${totalCount} 項`;
+        todoDoneBadge.textContent = `已完成 ${doneCount} 項`;
+
+        const filtered = todos.filter((todo) => {
+          if (currentFilter === "active") return !todo.completed;
+          if (currentFilter === "completed") return todo.completed;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          if (todos.length === 0) {
+            empty.textContent = "目前沒有待辦事項，寫下今天要完成的事吧！";
+          } else if (currentFilter === "active") {
+            empty.textContent = "太棒了，目前沒有未完成的事項！";
+          } else {
+            empty.textContent = "目前還沒有已完成的事項。";
+          }
+          todoList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((todo) => {
+          const li = document.createElement("li");
+          li.className = "item-card" + (todo.completed ? " done" : "");
+
+          const label = document.createElement("label");
+          label.className = "todo-left";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "todo-checkbox";
+          checkbox.checked = todo.completed;
+          checkbox.addEventListener("change", () => {
+            todos = todos.map((item) =>
+              item.id === todo.id ? { ...item, completed: checkbox.checked } : item
+            );
+            saveData(TODOS_KEY, todos);
+            renderTodos();
+          });
+
+          const text = document.createElement("span");
+          text.className = "todo-text";
+          text.textContent = todo.text;
+
+          label.appendChild(checkbox);
+          label.appendChild(text);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-delete";
+          delBtn.textContent = "刪除";
+          delBtn.addEventListener("click", () => {
+            todos = todos.filter((item) => item.id !== todo.id);
+            saveData(TODOS_KEY, todos);
+            renderTodos();
+          });
+
+          li.appendChild(label);
+          li.appendChild(delBtn);
+          todoList.appendChild(li);
+        });
+      }
+
+      examForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = examNameInput.value.trim();
+        const date = examDateInput.value;
+        if (!name || !date) return;
+
+        exams.push({
+          id: createId(),
+          name,
+          date
+        });
+        saveData(EXAMS_KEY, exams);
+        examForm.reset();
+        examNameInput.focus();
+        renderExams();
+      });
+
+      todoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = todoInput.value.trim();
+        if (!text) return;
+
+        todos.unshift({
+          id: createId(),
+          text,
+          completed: false
+        });
+        saveData(TODOS_KEY, todos);
+        todoForm.reset();
+        todoInput.focus();
+        renderTodos();
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentFilter = btn.dataset.filter;
+          filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          renderTodos();
+        });
+      });
+
+      todayDisplay.textContent = formatToday();
+      renderExams();
+      renderTodos();
+    })();
+  </script>
+</body>
+</html>
